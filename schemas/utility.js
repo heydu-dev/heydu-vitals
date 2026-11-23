@@ -4,6 +4,7 @@ const RoleSchema = Joi.object({
 	name: Joi.string().trim().required(),
 	description: Joi.string().trim().allow('').default(''),
 	permissions: Joi.array().items(Joi.string().trim().min(2).max(100)).unique().max(100).default([]),
+	isStaff: Joi.boolean().optional().default(false),
 });
 
 const RoleUpdateSchema = Joi.object({
@@ -11,6 +12,7 @@ const RoleUpdateSchema = Joi.object({
 	description: Joi.string().trim().allow('').max(500),
 	permissions: Joi.array().items(Joi.string().trim().min(2).max(100)).unique().max(100),
 	active: Joi.boolean(),
+	isStaff: Joi.boolean(),
 }).min(1);
 
 const PermissionSchema = Joi.object({

@@ -46,12 +46,12 @@ const UpdateInstitutionSchema = Joi.object({
 const StaffSchema = Joi.object({
 	name: Joi.string().trim().required(),
 	email: Joi.string().email().trim().lowercase().required(),
+	phone: Joi.string().trim().optional(),
+	position: Joi.string().trim().optional(),
 	profileImageKey: Joi.string().optional(),
 	bannerImageKey: Joi.string().optional(),
-	designation: Joi.string().trim().required(),
 	institutionID: Joi.string().required(),
 	departmentID: Joi.string().required(),
-	gender: Joi.string().trim().required(),
 });
 
 /** Bulk staff create: shared institution / department; gender per member row. */
@@ -63,8 +63,8 @@ const BulkStaffSchema = Joi.object({
 			Joi.object({
 				name: Joi.string().trim().required(),
 				email: Joi.string().email().trim().lowercase().required(),
-				designation: Joi.string().trim().required(),
-				gender: Joi.string().trim().required(),
+				phone: Joi.string().trim().optional(),
+				position: Joi.string().trim().optional(),
 			}),
 		)
 		.min(1)
@@ -74,9 +74,10 @@ const BulkStaffSchema = Joi.object({
 
 const EditStaffSchema = Joi.object({
 	name: Joi.string().trim(),
+	phone: Joi.string().trim().allow(null),
+	position: Joi.string().trim().allow(null),
 	profileImageKey: Joi.string().optional(),
 	bannerImageKey: Joi.string().optional(),
-	designation: Joi.string().trim(),
 	roleIDs: Joi.array().items(roleUUIDSchema).unique().max(50),
 });
 

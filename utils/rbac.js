@@ -160,6 +160,7 @@ async function ensureSystemRoles() {
 			permissions,
 			active: true,
 			isSystem: true,
+			isStaff: false,
 			updatedAt: now,
 			updatedBy: 'system',
 		};
@@ -180,6 +181,7 @@ async function ensureSystemRoles() {
 			&& existing.description === roleDetails.description
 			&& existing.active !== false
 			&& existing.isSystem === true
+			&& existing.isStaff === false
 			&& JSON.stringify(existing.permissions || []) === JSON.stringify(permissions);
 		if (!unchanged) {
 			await utilityAction.updateRoleDetails(existing.id, roleDetails);
