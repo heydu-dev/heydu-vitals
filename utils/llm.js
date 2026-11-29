@@ -10,7 +10,31 @@ const LLM_API_KEY = process.env.LLM_API_KEY;
 const LLM_MODEL = process.env.LLM_MODEL;
 const LLM_TIMEOUT_MS = parseInt(process.env.LLM_TIMEOUT_MS || '100000', 10);
 
-function _getRequestPayload(messages, model) {
+/**
+ * Optional second provider: ChatGPT (OpenAI). Used by callers that pass
+ * `provider: 'openai'` (currently only the career_stream_ai assessment
+ * question). Everything else keeps using the default LLM_* config above.
+ */
+const OPENAI_BASE_URL = process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1';
+const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
+const OPENAI_TIMEOUT_MS = parseInt(process.env.OPENAI_TIMEOUT_MS || '100000', 10);
+
+function _stripTrailingSlash(url) {
+	return String(url || '').replace(/\/+$/, '');
+}
+
+function _getRequestPayload(messages, model, provider) {
+	if (provider === 'openai') {
+		// Newer OpenAI models reject the DeepSeek-only `thinking` flag and
+		// require max_completion_tokens instead of max_tokens.
+		return JSON.stringify({
+			model,
+			messages,
+			response_format: { type: 'json_object' },
+			max_completion_tokens: 8000,
+		});
+	}
+
 	return JSON.stringify({
 		model: model || LLM_MODEL,
 		thinking: { type: 'disabled' },
@@ -21,21 +45,34 @@ function _getRequestPayload(messages, model) {
 	});
 }
 
-async function callLlm({ messages, model } = {}) {
-	if (!LLM_API_KEY) {
-		const err = new Error('LLM_API_KEY is not configured');
+async function callLlm({ messages, model, provider } = {}) {
+	const isOpenAI = provider === 'openai';
+	const apiKey = isOpenAI ? OPENAI_API_KEY : LLM_API_KEY;
+	const baseUrl = isOpenAI ? OPENAI_BASE_URL : LLM_BASE_URL;
+	const timeoutMs = isOpenAI ? OPENAI_TIMEOUT_MS : LLM_TIMEOUT_MS;
+
+	if (!apiKey) {
+		const err = new Error(
+			`${isOpenAI ? 'OPENAI_API_KEY' : 'LLM_API_KEY'} is not configured`,
+		);
 		err.statusCode = 500;
 		throw err;
 	}
 
-	const response = await fetch(`${LLM_BASE_URL}/chat/completions`, {
+	if (isOpenAI && !model) {
+		const err = new Error('model is required for the openai provider');
+		err.statusCode = 500;
+		throw err;
+	}
+
+	const response = await fetch(`${_stripTrailingSlash(baseUrl)}/chat/completions`, {
 		method: 'POST',
 		headers: {
 			'Content-Type': 'application/json',
-			Authorization: `Bearer ${LLM_API_KEY}`,
+			Authorization: `Bearer ${apiKey}`,
 		},
-		body: _getRequestPayload(messages, model),
-		signal: AbortSignal.timeout(LLM_TIMEOUT_MS),
+		body: _getRequestPayload(messages, model, provider),
+		signal: AbortSignal.timeout(timeoutMs),
 	});
 
 	if (!response.ok) {
@@ -94,14 +131,19 @@ async function generatePathComparison(prompt) {
  * client-side (frontend concatenates its own hardcoded base prompt with the
  * student's prior questions/answers) — passed through verbatim, same as
  * exercise/path generation.
+ *
+ * `options.provider` / `options.model` let the caller route a specific
+ * question to a different provider (currently career_stream_ai -> ChatGPT).
  */
-async function generateAssessmentQuestion(prompt) {
+async function generateAssessmentQuestion(prompt, { provider, model } = {}) {
 	if (!prompt || typeof prompt !== 'string' || !prompt.trim()) {
 		throw new Error('prompt is required');
 	}
 
 	const content = await callLlm({
 		messages: [{ role: 'user', content: prompt }],
+		provider,
+		model,
 	});
 
 	return JSON.parse(content);

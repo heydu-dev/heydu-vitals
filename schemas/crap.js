@@ -187,6 +187,10 @@ const UpdateCrapV2QuestionSchema = Joi.object({
  */
 const CrapAssessmentGenerateSchema = Joi.object({
 	prompt: Joi.string().trim().min(1).required(),
+	// Optional: the ai_select question being generated. Lets the backend route
+	// a specific question to a different LLM provider/model (currently
+	// career_stream_ai -> ChatGPT); omitted means the default provider.
+	questionId: Joi.string().trim().optional(),
 });
 
 const CrapVideoPresignSchema = Joi.object({
