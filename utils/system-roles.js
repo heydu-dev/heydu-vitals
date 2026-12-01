@@ -19,6 +19,7 @@ const COLLEGE_ADMIN_PERMISSIONS = Object.freeze([
 	'departments.manage',
 	'specialisations.read',
 	'specialisations.manage',
+	'crap.dashboard.college.read',
 ]);
 
 const SYSTEM_ROLE_DEFINITIONS = Object.freeze([

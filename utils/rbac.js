@@ -2,6 +2,13 @@ const { utilityAction, userAction } = require('data-wolf');
 const { PERMISSIONS, PERMISSION_KEYS } = require('./permission-catalog');
 const { SYSTEM_ROLE_DEFINITIONS } = require('./system-roles');
 
+// Default grant when a profile has no assigned roles. Students get the
+// self-service set only; college/staff profiles additionally get the college
+// dashboard aggregate key. That key is deliberately NOT in the student set:
+// `crap.dashboard.read` is the student dashboard key, so the two audiences
+// need separate permissions.
+const DEFAULT_COLLEGE_DASHBOARD_PERMISSION = 'crap.dashboard.college.read';
+
 const DEFAULT_SELF_SERVICE_PERMISSIONS = [
 	'batch.read',
 	'materials.read',
@@ -29,6 +36,12 @@ const DEFAULT_SELF_SERVICE_PERMISSIONS = [
 	'crap.cv.read',
 	'crap.cv.manage',
 ];
+
+function defaultPermissionsFor(profileTypeID) {
+	return Number(profileTypeID) === 3
+		? DEFAULT_SELF_SERVICE_PERMISSIONS
+		: [...DEFAULT_SELF_SERVICE_PERMISSIONS, DEFAULT_COLLEGE_DASHBOARD_PERMISSION];
+}
 
 function uniqueStrings(values) {
 	return [...new Set((Array.isArray(values) ? values : []).filter((value) => typeof value === 'string' && value))];
@@ -65,7 +78,7 @@ async function getEffectivePermissions(profile) {
 			.map((permission) => permission.key);
 	}
 	if (!roleIDs.length) {
-		return Number(profile.profileTypeID) === 4 ? [] : DEFAULT_SELF_SERVICE_PERMISSIONS;
+		return Number(profile.profileTypeID) === 4 ? [] : defaultPermissionsFor(profile.profileTypeID);
 	}
 
 	const roles = await Promise.all(roleIDs.map((id) => utilityAction.getRoleByID(id)));
