@@ -1,6 +1,6 @@
 const { utilityAction, userAction } = require('data-wolf');
 const { PERMISSIONS, PERMISSION_KEYS } = require('./permission-catalog');
-const { SYSTEM_ROLE_DEFINITIONS } = require('./system-roles');
+const { SYSTEM_ROLE_DEFINITIONS, SYSTEM_ROLE_IDS } = require('./system-roles');
 
 // Default grant when a profile has no assigned roles. Students get the
 // self-service set only; college/staff profiles additionally get the college
@@ -45,6 +45,14 @@ function defaultPermissionsFor(profileTypeID) {
 
 function uniqueStrings(values) {
 	return [...new Set((Array.isArray(values) ? values : []).filter((value) => typeof value === 'string' && value))];
+}
+
+// Only roles that are still provisioned from code are protected from deletion.
+// Legacy isSystem roles left in the table can be retired through the API.
+const PROTECTED_SYSTEM_ROLE_IDS = new Set(Object.values(SYSTEM_ROLE_IDS));
+
+function isProtectedSystemRole(role) {
+	return Boolean(role && role.isSystem && PROTECTED_SYSTEM_ROLE_IDS.has(String(role.id)));
 }
 
 async function getPermissionCatalog() {
@@ -267,4 +275,5 @@ module.exports = {
 	requireInstitutionScope,
 	ensureSystemRoles,
 	hasActiveRoleManager,
+	isProtectedSystemRole,
 };
