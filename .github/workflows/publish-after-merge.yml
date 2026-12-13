@@ -65,6 +65,7 @@ jobs:
             const sourceFiles = files.filter((file) => (
               !file.startsWith('.github/')
               && !file.startsWith('docs/')
+              && file !== 'package-lock.json'
               && !/^README(?:\.|$)/i.test(file)
               && !/^LICENSE(?:\.|$)/i.test(file)
               && !/^CHANGELOG(?:\.|$)/i.test(file)
@@ -159,6 +160,7 @@ jobs:
           role-session-name: HeyduVitalsPublish
 
       - name: Publish new version
+        id: publish
         if: steps.freshness.outputs.publish == 'true'
         env:
           PACKAGE_VERSION: ${{ steps.release.outputs.package_version }}
@@ -168,6 +170,7 @@ jobs:
             --repository heydu-vitals --format npm --package heydu-vitals \
             --package-version "$PACKAGE_VERSION" --region ap-south-1 >/dev/null 2>&1; then
             echo "heydu-vitals@$PACKAGE_VERSION is already published; skipping duplicate workflow run."
+            echo "published=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           aws codeartifact login --tool npm --repository heydu-vitals \
@@ -176,3 +179,19 @@ jobs:
           test -f "$TARBALL"
           npm publish "$TARBALL" --ignore-scripts \
             --registry "https://heydu-975050238836.d.codeartifact.ap-south-1.amazonaws.com/npm/heydu-vitals/"
+          echo "published=true" >> "$GITHUB_OUTPUT"
+
+      - name: Trigger Falcon Gateway package rollout
+        if: steps.publish.outputs.published == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.FALCON_GATEWAY_DISPATCH_TOKEN }}
+          PACKAGE_VERSION: ${{ steps.release.outputs.package_version }}
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::error::Set FALCON_GATEWAY_DISPATCH_TOKEN to a GitHub token with Contents: write access to heydu-dev/falcon-gateway."
+            exit 1
+          fi
+          gh api --method POST /repos/heydu-dev/falcon-gateway/dispatches \
+            -f event_type=heydu-package-published \
+            -F 'client_payload[package_name]=heydu-vitals' \
+            -F "client_payload[package_version]=$PACKAGE_VERSION"
