@@ -85,6 +85,7 @@ const AddCourseSchema = Joi.object({
 	semesterYear: Joi.string().required(),
 	tag: Joi.string(),
 	name: Joi.string().required(),
+	maxMarks: Joi.number().positive().optional(),
 });
 
 /**
@@ -102,6 +103,7 @@ const CreateSubjectSchema = Joi.object({
 	type: Joi.string().valid('Core', 'Elective', 'Lab', 'Project').default('Core'),
 	status: Joi.string().valid('Active', 'Inactive').default('Active'),
 	credits: Joi.number().min(0).optional(),
+	maxMarks: Joi.number().positive().default(100),
 	tag: Joi.string().optional(),
 });
 
@@ -116,6 +118,7 @@ const UpdateSubjectSchema = Joi.object({
 	type: Joi.string().valid('Core', 'Elective', 'Lab', 'Project').optional(),
 	status: Joi.string().valid('Active', 'Inactive').optional(),
 	credits: Joi.number().min(0).optional(),
+	maxMarks: Joi.number().positive().optional(),
 })
 	.min(1)
 	.unknown(false);

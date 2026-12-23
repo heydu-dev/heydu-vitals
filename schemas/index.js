@@ -35,8 +35,19 @@ const {
 	ConvertStudentsToAlumniSchema,
 	RevertStudentsFromAlumniSchema,
 	GetAlumniConversionFailuresSchema,
-	UpsertScoreSchema,
 } = require('./user');
+const {
+	PreDegreeUpsertSchema,
+	BulkPreDegreeSchema,
+	MarksUpsertSchema,
+	BulkMarksSchema,
+	ProgramConfigSchema,
+	PreDegreeListQuerySchema,
+	MarksListQuerySchema,
+	OverviewQuerySchema,
+	ExportQuerySchema,
+	ProgramListQuerySchema,
+} = require('./academicRecords');
 const {
 	DepartmentSchema,
 	BulkDepartmentsSchema,
@@ -196,5 +207,14 @@ module.exports = {
 	ConvertStudentsToAlumniSchema,
 	RevertStudentsFromAlumniSchema,
 	GetAlumniConversionFailuresSchema,
-	UpsertScoreSchema,
+	PreDegreeUpsertSchema,
+	BulkPreDegreeSchema,
+	MarksUpsertSchema,
+	BulkMarksSchema,
+	ProgramConfigSchema,
+	PreDegreeListQuerySchema,
+	MarksListQuerySchema,
+	OverviewQuerySchema,
+	ExportQuerySchema,
+	ProgramListQuerySchema,
 };

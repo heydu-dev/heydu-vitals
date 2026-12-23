@@ -88,9 +88,11 @@ const ListStaffQuerySchema = Joi.object({
 
 const GetStudentsSchema = Joi.object({
 	limit: Joi.number().required().min(1).max(50),
+	degreeID: Joi.string().optional(),
 	departmentID: Joi.string().optional(),
 	specialisationID: Joi.string().optional(),
 	batchID: Joi.string().optional(),
+	search: Joi.string().trim().allow('').optional(),
 	lastEvaluatedKey: Joi.alternatives().try(
 		Joi.string(),
 		Joi.object().unknown(true),
@@ -236,14 +238,6 @@ const GetAlumniConversionFailuresSchema = Joi.object({
 	),
 });
 
-/** Student adds/updates their own SGPA/CGPA for a semester (self-reported, 0-10). */
-const UpsertScoreSchema = Joi.object({
-	/** Semester number — safe max; most programs run 8-10 */
-	semester: Joi.number().integer().min(1).max(20),
-	sgpa: Joi.number().min(0).max(10).precision(2).required(),
-	cgpa: Joi.number().min(0).max(10).precision(2).required(),
-	semesterLabel: Joi.string().trim().max(50).optional(),
-});
 
 module.exports = {
 	AdminSchema,
@@ -270,5 +264,4 @@ module.exports = {
 	ConvertStudentsToAlumniSchema,
 	RevertStudentsFromAlumniSchema,
 	GetAlumniConversionFailuresSchema,
-	UpsertScoreSchema,
 };
