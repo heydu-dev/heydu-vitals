@@ -27,7 +27,6 @@ const DEFAULT_SELF_SERVICE_PERMISSIONS = [
 	'users.profile.self.manage',
 	'users.profiles.read',
 	'users.scores.self.read',
-	'users.scores.self.manage',
 	'crap.dashboard.read',
 	'crap.reports.own.read',
 	'crap.forms.manage',

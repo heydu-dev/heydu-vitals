@@ -17,6 +17,25 @@ const {
 	getShardNumber,
 } = require('./shard-utils');
 const { normalizeEmailFromExcel } = require('./excel-email');
+const {
+	resolveDegreeLevel,
+	getDefaultProgramConfig,
+	resolveProgramConfig,
+	normalizeBackgroundPatch,
+	mergeBackground,
+	validateBackground,
+	computeBackgroundState,
+	countBackgroundFields,
+	countPatchFields,
+	normalizeStoredSubjectMarks,
+	indexStoredSubjectMarks,
+	marksToStoredList,
+	validateMarksPayload,
+	computeSemesterState,
+	mapStoredMarksRecord,
+	PRE_DEGREE_SECTION_FIELDS,
+	PRE_DEGREE_LABELS,
+} = require('./academic-records');
 const { enqueueEmail } = require('./email-queue');
 const { enqueueAlumniConversion, enqueueAlumniRevert } = require('./alumni-queue');
 const { enqueueLlmJob } = require('./llm-queue');
@@ -57,4 +76,21 @@ module.exports = {
 	MAX_INSTITUTION_SHARDS,
 	getShardNumber,
 	normalizeEmailFromExcel,
+	resolveDegreeLevel,
+	getDefaultProgramConfig,
+	resolveProgramConfig,
+	normalizeBackgroundPatch,
+	mergeBackground,
+	validateBackground,
+	computeBackgroundState,
+	countBackgroundFields,
+	countPatchFields,
+	normalizeStoredSubjectMarks,
+	indexStoredSubjectMarks,
+	marksToStoredList,
+	validateMarksPayload,
+	computeSemesterState,
+	mapStoredMarksRecord,
+	PRE_DEGREE_SECTION_FIELDS,
+	PRE_DEGREE_LABELS,
 };
