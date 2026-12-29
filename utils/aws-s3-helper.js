@@ -4,6 +4,7 @@ const {
 	S3Client,
 	PutObjectCommand,
 	GetObjectCommand,
+	HeadObjectCommand,
 	DeleteObjectCommand,
 } = require('@aws-sdk/client-s3');
 
@@ -122,6 +123,42 @@ module.exports = {
 		});
 		return S3.send(
 			new DeleteObjectCommand({
+				Bucket: r2Bucket || process.env.R2_BUCKET,
+				Key: key,
+			}),
+		);
+	},
+
+	/** Presign a PUT to an exact R2 key with an explicit content type and expiry. */
+	createR2PutObjectPresignedUrlForKey(r2Bucket, key, { contentType, expiresIn = 900 } = {}) {
+		const S3 = new S3Client({
+			region: 'auto',
+			endpoint: `https://${process.env.CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+			credentials: {
+				accessKeyId: process.env.R2_ACCESS_KEY_ID,
+				secretAccessKey: process.env.R2_SECRET_ACCESS_KEY,
+			},
+		});
+		const command = new PutObjectCommand({
+			Bucket: r2Bucket || process.env.R2_BUCKET,
+			Key: key,
+			...(contentType ? { ContentType: contentType } : {}),
+		});
+		return getSignedUrl(S3, command, { expiresIn });
+	},
+
+	/** Read stored object metadata (ContentType, ContentLength) from R2. */
+	headR2Object(r2Bucket, key) {
+		const S3 = new S3Client({
+			region: 'auto',
+			endpoint: `https://${process.env.CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+			credentials: {
+				accessKeyId: process.env.R2_ACCESS_KEY_ID,
+				secretAccessKey: process.env.R2_SECRET_ACCESS_KEY,
+			},
+		});
+		return S3.send(
+			new HeadObjectCommand({
 				Bucket: r2Bucket || process.env.R2_BUCKET,
 				Key: key,
 			}),

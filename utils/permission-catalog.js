@@ -35,6 +35,7 @@ const PERMISSIONS = [
 	{ key: 'batch.manage', name: 'Manage batches and courses', category: 'Academic data' },
 	{ key: 'materials.read', name: 'View class materials', category: 'Academic data' },
 	{ key: 'materials.manage', name: 'Manage class materials', category: 'Academic data' },
+	{ key: 'tutorial_videos.manage', name: 'Manage tutorial videos', category: 'Academic data' },
 	{ key: 'departments.read', name: 'View departments', category: 'Academic data' },
 	{ key: 'departments.manage', name: 'Manage departments', category: 'Academic data' },
 	{ key: 'specialisations.read', name: 'View specialisations', category: 'Academic data' },

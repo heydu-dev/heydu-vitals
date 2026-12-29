@@ -49,6 +49,12 @@ const {
 	ProgramListQuerySchema,
 } = require('./academicRecords');
 const {
+	MAX_TUTORIAL_FILE_BYTES,
+	TutorialVideoUploadUrlSchema,
+	TutorialVideoCreateSchema,
+	TutorialVideoListQuerySchema,
+} = require('./tutorialVideo');
+const {
 	DepartmentSchema,
 	BulkDepartmentsSchema,
 	SpecialisationSchema,
@@ -219,4 +225,8 @@ module.exports = {
 	OverviewQuerySchema,
 	ExportQuerySchema,
 	ProgramListQuerySchema,
+	MAX_TUTORIAL_FILE_BYTES,
+	TutorialVideoUploadUrlSchema,
+	TutorialVideoCreateSchema,
+	TutorialVideoListQuerySchema,
 };
