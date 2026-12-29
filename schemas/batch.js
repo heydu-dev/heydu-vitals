@@ -32,6 +32,13 @@ const BatchSchema = Joi.object({
 	section: Joi.string().trim().allow('').optional(),
 });
 
+const UpdateBatchSchema = Joi.object({
+	startYear: Joi.string().trim().pattern(/^\d{4}$/),
+	endYear: Joi.string().trim().pattern(/^\d{4}$/),
+})
+	.or('startYear', 'endYear')
+	.unknown(false);
+
 const GetBatchSchema = Joi.object({
 	departmentID: Joi.string().optional(),
 	specialisationID: Joi.string().optional(),
@@ -89,14 +96,14 @@ const AddCourseSchema = Joi.object({
 });
 
 /**
- * HOD subject setup. `academicYear` is 1-4 and `semester` is 1-2; the legacy
+ * HOD subject setup. `academicYear` is 1-10 (5-year programs) and `semester` is 1-2; the legacy
  * `semesterYear` field is derived from `academicYear` by the controller.
  */
 const CreateSubjectSchema = Joi.object({
 	departmentID: Joi.string().required(),
 	specialisationID: Joi.string().required(),
 	batchID: Joi.string().required(),
-	academicYear: Joi.string().valid('1', '2', '3', '4').required(),
+	academicYear: Joi.string().valid('1', '2', '3', '4', '5', '6', '7', '8', '9', '10').required(),
 	semester: Joi.string().valid('1', '2').required(),
 	code: Joi.string().trim().required(),
 	name: Joi.string().trim().required(),
@@ -127,7 +134,7 @@ const GetSubjectsSchema = Joi.object({
 	departmentID: Joi.string().required(),
 	specialisationID: Joi.string().allow('').optional(),
 	batchID: Joi.string().allow('').optional(),
-	academicYear: Joi.string().valid('1', '2', '3', '4').allow('').optional(),
+	academicYear: Joi.string().valid('1', '2', '3', '4', '5', '6', '7', '8', '9', '10').allow('').optional(),
 	semester: Joi.string().valid('1', '2').allow('').optional(),
 	status: Joi.string().valid('Active', 'Inactive').allow('').optional(),
 	type: Joi.string().valid('Core', 'Elective', 'Lab', 'Project').allow('').optional(),
@@ -280,6 +287,7 @@ module.exports = {
 	BulkDepartmentsSchema,
 	SpecialisationSchema,
 	BatchSchema,
+	UpdateBatchSchema,
 	GetBatchSchema,
 	BatchFilterOptionsSchema,
 	DeleteBatchSchema,

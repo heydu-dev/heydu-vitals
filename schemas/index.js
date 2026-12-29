@@ -71,6 +71,7 @@ const {
 	RevertBatchFromAlumniSchema,
 	GetAlumniConvertedBatchesSchema,
 	GetSubjectsHierarchySchema,
+	UpdateBatchSchema,
 } = require('./batch');
 const {
 	PostSchema,
@@ -159,6 +160,7 @@ module.exports = {
 	RevertBatchFromAlumniSchema,
 	GetAlumniConvertedBatchesSchema,
 	GetSubjectsHierarchySchema,
+	UpdateBatchSchema,
 	PostSchema,
 	EditPostSchema,
 	DeletePostSchema,
