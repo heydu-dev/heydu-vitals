@@ -86,6 +86,50 @@ function resolveProgramConfig(degree, override) {
 	};
 }
 
+function parseBatchYearValue(value) {
+	const text = String(value ?? '').trim();
+	if (!/^\d{4}$/.test(text)) return null;
+	return Number(text);
+}
+
+function parseBatchYears(startYear, endYear) {
+	const start = parseBatchYearValue(startYear);
+	const end = parseBatchYearValue(endYear);
+	if (start === null || end === null || end <= start) return null;
+	return { startYear: start, endYear: end };
+}
+
+function isValidBatchYears(startYear, endYear) {
+	return parseBatchYears(startYear, endYear) !== null;
+}
+
+function computeBatchTotalSemesters(startYear, endYear) {
+	const parsed = parseBatchYears(startYear, endYear);
+	return parsed ? (parsed.endYear - parsed.startYear) * 2 : null;
+}
+
+/**
+ * Batch length follows its years when valid; program rules are only a fallback
+ * for batches with no valid start/end years (or missing legacy data).
+ */
+function resolveBatchTotalSemesters(batch, programRules) {
+	const derived = computeBatchTotalSemesters(batch?.startYear, batch?.endYear);
+	if (derived !== null) return derived;
+	if (programRules && programRules.totalSemesters != null) {
+		return Number(programRules.totalSemesters);
+	}
+	if (batch && batch.totalSemesters != null) return Number(batch.totalSemesters);
+	return 0;
+}
+
+function computeSubjectGlobalSemester(subject) {
+	const academicYear = Number(subject?.academicYear ?? subject?.semesterYear);
+	const semester = Number(subject?.semester ?? 1);
+	if (!Number.isFinite(academicYear) || academicYear < 1) return null;
+	if (!Number.isFinite(semester) || semester < 1) return null;
+	return (academicYear - 1) * 2 + semester;
+}
+
 function normalizeBackgroundPatch(patch) {
 	const normalized = {};
 	for (const section of ALLOWED_SECTIONS) {
@@ -417,6 +461,11 @@ module.exports = {
 	resolveDegreeLevel,
 	getDefaultProgramConfig,
 	resolveProgramConfig,
+	parseBatchYears,
+	isValidBatchYears,
+	computeBatchTotalSemesters,
+	resolveBatchTotalSemesters,
+	computeSubjectGlobalSemester,
 	normalizeBackgroundPatch,
 	mergeBackground,
 	validateBackground,
