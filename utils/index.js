@@ -39,6 +39,7 @@ const {
 	computeSemesterState,
 	mapStoredMarksRecord,
 	PRE_DEGREE_SECTION_FIELDS,
+	PRE_DEGREE_OPTIONAL_FIELDS,
 	PRE_DEGREE_LABELS,
 } = require('./academic-records');
 const { enqueueEmail } = require('./email-queue');
@@ -102,5 +103,6 @@ module.exports = {
 	computeSemesterState,
 	mapStoredMarksRecord,
 	PRE_DEGREE_SECTION_FIELDS,
+	PRE_DEGREE_OPTIONAL_FIELDS,
 	PRE_DEGREE_LABELS,
 };

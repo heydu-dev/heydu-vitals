@@ -4,6 +4,13 @@ const PRE_DEGREE_SECTION_FIELDS = {
 	ug: ['degree', 'branch', 'university', 'college', 'year', 'cgpa', 'overallPercent', 'backlogs'],
 };
 
+/** Fields that are stored/exported when supplied but never required for completeness. */
+const PRE_DEGREE_OPTIONAL_FIELDS = {
+	ssc: ['hallTicketNumber', 'board', 'school'],
+	inter: ['hallTicketNumber', 'board', 'college'],
+	ug: ['university', 'college'],
+};
+
 const ALLOWED_SECTIONS = ['ssc', 'inter', 'ug'];
 
 const PRE_DEGREE_LABELS = {
@@ -230,6 +237,10 @@ function validateBackground(background) {
 	return { invalidFields };
 }
 
+function isOptionalPreDegreeField(section, field) {
+	return (PRE_DEGREE_OPTIONAL_FIELDS[section] || []).includes(field);
+}
+
 function computeBackgroundState(background, requiredSections) {
 	const required = Array.isArray(requiredSections) && requiredSections.length
 		? requiredSections
@@ -239,6 +250,7 @@ function computeBackgroundState(background, requiredSections) {
 	for (const section of required) {
 		const fields = PRE_DEGREE_SECTION_FIELDS[section] || [];
 		for (const field of fields) {
+			if (isOptionalPreDegreeField(section, field)) continue;
 			const value = background?.[section]?.[field];
 			if (value === undefined || value === null || value === '') {
 				missingFields.push(`${section}.${field}`);
@@ -256,7 +268,14 @@ function countBackgroundFields(requiredSections) {
 	const sections = Array.isArray(requiredSections) && requiredSections.length
 		? requiredSections
 		: ['ssc', 'inter'];
-	return sections.reduce((sum, section) => sum + (PRE_DEGREE_SECTION_FIELDS[section]?.length || 0), 0);
+	return sections.reduce(
+		(sum, section) =>
+			sum +
+			(PRE_DEGREE_SECTION_FIELDS[section] || []).filter(
+				(field) => !isOptionalPreDegreeField(section, field),
+			).length,
+		0,
+	);
 }
 
 function countPatchFields(patch) {
@@ -456,6 +475,7 @@ function mapStoredMarksRecord(record, allowedSubjectIds) {
 
 module.exports = {
 	PRE_DEGREE_SECTION_FIELDS,
+	PRE_DEGREE_OPTIONAL_FIELDS,
 	PRE_DEGREE_LABELS,
 	ALLOWED_SECTIONS,
 	resolveDegreeLevel,
