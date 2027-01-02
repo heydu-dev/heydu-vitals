@@ -60,6 +60,12 @@ const PERMISSIONS = [
 	{ key: 'crap.forms.manage', name: 'Create and update personal C-RAP forms', category: 'C-RAP' },
 	{ key: 'crap.progress.manage', name: 'Manage personal C-RAP progress and generated content', category: 'C-RAP' },
 	{ key: 'crap.self_service', name: 'Use C-RAP self-service features', category: 'C-RAP' },
+	{ key: 'tpo.dashboard.read', name: 'View TPO dashboard', category: 'TPO' },
+	{ key: 'tpo.companies.read', name: 'View recruiting companies', category: 'TPO' },
+	{ key: 'tpo.companies.manage', name: 'Manage recruiting companies', category: 'TPO' },
+	{ key: 'tpo.positions.read', name: 'View placement positions', category: 'TPO' },
+	{ key: 'tpo.positions.manage', name: 'Manage placement positions', category: 'TPO' },
+	{ key: 'tpo.students.read', name: 'View TPO student pool', category: 'TPO' },
 ].map((permission) => ({
 	...permission,
 	id: permission.key,

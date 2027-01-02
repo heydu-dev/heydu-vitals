@@ -119,6 +119,19 @@ const {
 	CrapSectionPromptUpsertSchema,
 	CrapCvUpsertSchema,
 } = require('./crap');
+const {
+	CompanyCreateSchema,
+	CompanyUpdateSchema,
+	CompanyListQuerySchema,
+	PositionCreateSchema,
+	PositionUpdateSchema,
+	PositionListQuerySchema,
+	PositionCloseSchema,
+	EligibleStudentsQuerySchema,
+	StudentsListQuerySchema,
+	StudentExportQuerySchema,
+	DashboardQuerySchema,
+} = require('./tpo');
 
 module.exports = {
 	InstitutionSchema,
@@ -212,6 +225,17 @@ module.exports = {
 	CrapCurrentSectionUpsertSchema,
 	CrapSectionPromptUpsertSchema,
 	CrapCvUpsertSchema,
+	CompanyCreateSchema,
+	CompanyUpdateSchema,
+	CompanyListQuerySchema,
+	PositionCreateSchema,
+	PositionUpdateSchema,
+	PositionListQuerySchema,
+	PositionCloseSchema,
+	EligibleStudentsQuerySchema,
+	StudentsListQuerySchema,
+	StudentExportQuerySchema,
+	DashboardQuerySchema,
 	ConvertStudentsToAlumniSchema,
 	RevertStudentsFromAlumniSchema,
 	GetAlumniConversionFailuresSchema,
